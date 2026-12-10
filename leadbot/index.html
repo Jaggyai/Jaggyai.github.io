@@ -827,7 +827,10 @@ function renderTrends() {
   $("trend-upd").textContent = `Updated every Monday · last update ${TRENDS.updated}. A buyer request is a person publicly asking for a service. Posts from groups with no location are not counted, and small numbers swing from week to week.`;
   const st = TRENDS.usa.states || [];
   box.appendChild(trendCard("Canada", TRENDS.canada, "From Reddit city and province communities across Canada, plus Kijiji and Craigslist."));
-  box.appendChild(trendCard("USA", TRENDS.usa, `Covers ${st.length ? st.join(", ") : "no states yet"} only, so it is not the whole country.`));
+  const usNote = st.length > 6
+    ? `From Reddit city communities in ${st.length} states so far, mostly ${st.slice(0, 2).join(", ")} and ${st[2]}. Not the whole country yet.`
+    : `Covers ${st.length ? st.join(", ") : "no states yet"} only, so it is not the whole country.`;
+  box.appendChild(trendCard("USA", TRENDS.usa, usNote));
 }
 addEventListener("scroll", hideTip, {passive: true});
 </script>
