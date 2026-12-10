@@ -421,6 +421,8 @@ const whyOf = r => ["personal", "email", "phone", "nosite", "nosite?", "nosocial
   .filter(f => r.fl.has(f) && !(f === "email" && r.fl.has("personal"))).map(f => WHY[f]).slice(0, 4).join(" · ");
 const $ = id => document.getElementById(id);
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+// encodeURIComponent throws "URI malformed" on half an emoji (a name cut at 60 characters can end in one), which used to blank the whole list
+const enc = s => { s = String(s ?? ""); try { return encodeURIComponent(s); } catch (e) { return encodeURIComponent(s.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDFFF]/g, m => m.length === 2 ? m : "")); } };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const PAL = ["#8b5cf6","#ec4899","#fb923c","#22d3ee","#34d399","#f43f5e","#a855f7","#0ea5e9","#f59e0b","#14b8a6"];
 const hue = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PAL[h % PAL.length]; };
@@ -656,8 +658,16 @@ function initBuyers() {
     if (qs.get("v")) { $("b-vert").value = qs.get("v"); applyBuyers(); if (qs.get("c")) { $("b-city").value = qs.get("c"); applyBuyers(); } } }
   try { setTimeout(() => localStorage.setItem("lb_last_visit", String(Date.now())), 4000); } catch (e) {}
 }
-const PROVN = {WA: "Washington (US)", CA: "California (US)", AB: "Alberta", BC: "British Columbia", MB: "Manitoba", NB: "New Brunswick", NL: "Newfoundland & Labrador", NS: "Nova Scotia", NT: "Northwest Territories", NU: "Nunavut",
-  ON: "Ontario", PE: "Prince Edward Island", QC: "Quebec", SK: "Saskatchewan", YT: "Yukon"};
+const PROVN = {AB: "Alberta", BC: "British Columbia", MB: "Manitoba", NB: "New Brunswick", NL: "Newfoundland & Labrador", NS: "Nova Scotia", NT: "Northwest Territories", NU: "Nunavut",
+  ON: "Ontario", PE: "Prince Edward Island", QC: "Quebec", SK: "Saskatchewan", YT: "Yukon",
+  // US states (LeadBot also collects buyer requests from US city communities)
+  AK: "Alaska (US)", AL: "Alabama (US)", AR: "Arkansas (US)", AZ: "Arizona (US)", CA: "California (US)", CO: "Colorado (US)", CT: "Connecticut (US)", DC: "Washington DC (US)",
+  DE: "Delaware (US)", FL: "Florida (US)", GA: "Georgia (US)", HI: "Hawaii (US)", IA: "Iowa (US)", ID: "Idaho (US)", IL: "Illinois (US)", IN: "Indiana (US)",
+  KS: "Kansas (US)", KY: "Kentucky (US)", LA: "Louisiana (US)", MA: "Massachusetts (US)", MD: "Maryland (US)", ME: "Maine (US)", MI: "Michigan (US)", MN: "Minnesota (US)",
+  MO: "Missouri (US)", MS: "Mississippi (US)", MT: "Montana (US)", NC: "North Carolina (US)", ND: "North Dakota (US)", NE: "Nebraska (US)", NH: "New Hampshire (US)", NJ: "New Jersey (US)",
+  NM: "New Mexico (US)", NV: "Nevada (US)", NY: "New York (US)", OH: "Ohio (US)", OK: "Oklahoma (US)", OR: "Oregon (US)", PA: "Pennsylvania (US)", RI: "Rhode Island (US)",
+  SC: "South Carolina (US)", SD: "South Dakota (US)", TN: "Tennessee (US)", TX: "Texas (US)", UT: "Utah (US)", VA: "Virginia (US)", VT: "Vermont (US)", WA: "Washington (US)",
+  WI: "Wisconsin (US)", WV: "West Virginia (US)", WY: "Wyoming (US)"};
 function refreshCities() {     // province list + city list: only places with buyers for the CURRENT service / source / age filters, A-Z, with matching counts
   const v = $("b-vert").value, s = $("b-src").value, age = +$("b-age").value, now = Date.now(), sel = $("b-city"), keep = sel.value, psel = $("b-prov"), pkeep = psel.value;
   const ok = r => bmatch(r, v) && (!s || r.src === s) && (r.src === "tender" || (now - (Date.parse(r.d) || now)) / 864e5 <= age);
@@ -700,8 +710,8 @@ function renderBuyers() {
   $("blist").innerHTML = slice.length ? slice.map((r, i) => {
     const col = r.adj >= 75 ? "linear-gradient(135deg,#34d399,#22d3ee)" : r.adj >= 62 ? "linear-gradient(135deg,#fb923c,#ec4899)" : "linear-gradient(135deg,#8b5cf6,#22d3ee)";
     const vc = hue(r.v), isR = r.src === "reddit", isT = r.src === "tender", isB = r.src === "newbiz";
-    const link = (isR || isT) ? r.u : isB ? "https://www.google.com/search?q=" + encodeURIComponent(`${r.t} ${r.c} ${r.p}`)
-      : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${r.addr}, ${r.c}, ${r.p}`);
+    const link = (isR || isT) ? r.u : isB ? "https://www.google.com/search?q=" + enc(`${r.t} ${r.c} ${r.p}`)
+      : "https://www.google.com/maps/search/?api=1&query=" + enc(`${r.addr}, ${r.c}, ${r.p}`);
     const also = !isR && !isT && (r.tags || []).length > 1 ? `<span>${isB ? "likely needs" : "also needs"}: ${(r.tags || []).slice(isB ? 0 : 1, 5).map(t => VLABEL[t] || t).join(", ")}</span>` : "";
     return `<div class="bcard" style="animation-delay:${Math.min(i, 12) * 25}ms">
       <div class="bscore" style="background:${col}"><div>${r.adj}<small>MATCH</small></div></div>
