@@ -324,6 +324,8 @@ a{color:inherit}
 <script>
 const $ = id => document.getElementById(id);
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+// encodeURIComponent throws "URI malformed" on half an emoji (a name cut at 60 characters can end in one), which used to blank the whole list
+const enc = s => { s = String(s ?? ""); try { return encodeURIComponent(s); } catch (e) { return encodeURIComponent(s.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDFFF]/g, m => m.length === 2 ? m : "")); } };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ago = d => { const t = Date.parse(d); if (!t) return ""; const m = Math.max(0, (Date.now() - t) / 60000);
   return m < 60 ? Math.round(m) + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " d ago"; };
@@ -336,7 +338,15 @@ Object.assign(VLABEL, {framer: "Framer / framing", drywaller: "Drywall / taping"
   excavation: "Excavation / demolition / paving", welder: "Welder / metal fabrication", carpenter: "Carpenter / finish carpentry"});
 const PARENT = {carpenter: "renovator", framer: "renovator", drywaller: "renovator", mason: "renovator", flooring: "renovator", siding: "renovator", excavation: "renovator", welder: "renovator"};
 const PROVN = {AB: "Alberta", BC: "British Columbia", MB: "Manitoba", NB: "New Brunswick", NL: "Newfoundland & Labrador", NS: "Nova Scotia", NT: "Northwest Territories", NU: "Nunavut",
-  ON: "Ontario", PE: "Prince Edward Island", QC: "Quebec", SK: "Saskatchewan", YT: "Yukon"};
+  ON: "Ontario", PE: "Prince Edward Island", QC: "Quebec", SK: "Saskatchewan", YT: "Yukon",
+  // US states (LeadBot also collects buyer requests from US city communities)
+  AK: "Alaska (US)", AL: "Alabama (US)", AR: "Arkansas (US)", AZ: "Arizona (US)", CA: "California (US)", CO: "Colorado (US)", CT: "Connecticut (US)", DC: "Washington DC (US)",
+  DE: "Delaware (US)", FL: "Florida (US)", GA: "Georgia (US)", HI: "Hawaii (US)", IA: "Iowa (US)", ID: "Idaho (US)", IL: "Illinois (US)", IN: "Indiana (US)",
+  KS: "Kansas (US)", KY: "Kentucky (US)", LA: "Louisiana (US)", MA: "Massachusetts (US)", MD: "Maryland (US)", ME: "Maine (US)", MI: "Michigan (US)", MN: "Minnesota (US)",
+  MO: "Missouri (US)", MS: "Mississippi (US)", MT: "Montana (US)", NC: "North Carolina (US)", ND: "North Dakota (US)", NE: "Nebraska (US)", NH: "New Hampshire (US)", NJ: "New Jersey (US)",
+  NM: "New Mexico (US)", NV: "Nevada (US)", NY: "New York (US)", OH: "Ohio (US)", OK: "Oklahoma (US)", OR: "Oregon (US)", PA: "Pennsylvania (US)", RI: "Rhode Island (US)",
+  SC: "South Carolina (US)", SD: "South Dakota (US)", TN: "Tennessee (US)", TX: "Texas (US)", UT: "Utah (US)", VA: "Virginia (US)", VT: "Vermont (US)", WA: "Washington (US)",
+  WI: "Wisconsin (US)", WV: "West Virginia (US)", WY: "Wyoming (US)"};
 const SRC = {reddit: "asked online", permit: "project starting", tender: "government tender", newbiz: "new business"};
 const qs = new URLSearchParams(location.search);
 const T = qs.get("t") || "", C = qs.get("c") || "", P = qs.get("p") || "", WHO = qs.get("n") || "", PH = qs.get("ph") || "", EM = qs.get("em") || "";
@@ -376,8 +386,8 @@ function apply() {
   render();
 }
 function link(r) {
-  return (r.src === "reddit" || r.src === "tender") ? r.u : r.src === "newbiz" ? "https://www.google.com/search?q=" + encodeURIComponent(`${r.t} ${r.c} ${r.p}`)
-    : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${r.addr || ""}, ${r.c}, ${r.p}`);
+  return (r.src === "reddit" || r.src === "tender") ? r.u : r.src === "newbiz" ? "https://www.google.com/search?q=" + enc(`${r.t} ${r.c} ${r.p}`)
+    : "https://www.google.com/maps/search/?api=1&query=" + enc(`${r.addr || ""}, ${r.c}, ${r.p}`);
 }
 function render() {
   const scope = $("j-scope").value;
