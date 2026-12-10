@@ -334,6 +334,8 @@ const PER = 40;
 let ALL = [], VIEW = [], page = 0;
 const $ = id => document.getElementById(id);
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+// encodeURIComponent throws "URI malformed" on half an emoji (a name cut at 60 characters can end in one), which used to blank the whole list
+const enc = s => { s = String(s ?? ""); try { return encodeURIComponent(s); } catch (e) { return encodeURIComponent(s.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDFFF]/g, m => m.length === 2 ? m : "")); } };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ago = d => { const t = Date.parse(d); if (!t) return ""; const m = Math.max(0, (Date.now() - t) / 60000);
   return m < 60 ? Math.round(m) + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " d ago"; };
@@ -343,7 +345,15 @@ const VLABEL = {majorproject:"Major construction project ($M)", medspa:"Med-spa 
   events:"Events / photo / catering", locksmith:"Locksmith", junk:"Junk removal", appliance:"Appliance repair", vet_pet:"Vet / pet services",
   fitness:"Fitness / coach", childcare:"Childcare / tutoring", mkt:"Social media & digital marketing", website:"Website services", lifeins:"Life insurance", mortrenew:"Mortgage renewal / shopping around", newcomer:"Newcomer to Canada", debt:"Debt / CRA / back-tax trouble", elder:"Aging parent / estate planning", divorce:"Separation / divorce", selftax:"Self-employed / gig-worker taxes", bizcra:"Small-business CRA trouble (GST/HST, payroll)", landlord:"Landlord / tenant dispute", homeins:"Home / auto insurance shopping", lifeevent:"Life insurance - life event (not asked yet)", affiliate:"Affiliate marketing", ai:"AI & automation", menopause:"Menopause products & advice", b2b:"Other business services", beauty:"Hair / beauty / tattoo", therapy:"Therapist / counsellor", repair:"Repair / refinishing", tech:"IT / smart home"};
 const PROVN = {AB: "Alberta", BC: "British Columbia", MB: "Manitoba", NB: "New Brunswick", NL: "Newfoundland & Labrador", NS: "Nova Scotia", NT: "Northwest Territories", NU: "Nunavut",
-  ON: "Ontario", PE: "Prince Edward Island", QC: "Quebec", SK: "Saskatchewan", YT: "Yukon"};
+  ON: "Ontario", PE: "Prince Edward Island", QC: "Quebec", SK: "Saskatchewan", YT: "Yukon",
+  // US states (LeadBot also collects buyer requests from US city communities)
+  AK: "Alaska (US)", AL: "Alabama (US)", AR: "Arkansas (US)", AZ: "Arizona (US)", CA: "California (US)", CO: "Colorado (US)", CT: "Connecticut (US)", DC: "Washington DC (US)",
+  DE: "Delaware (US)", FL: "Florida (US)", GA: "Georgia (US)", HI: "Hawaii (US)", IA: "Iowa (US)", ID: "Idaho (US)", IL: "Illinois (US)", IN: "Indiana (US)",
+  KS: "Kansas (US)", KY: "Kentucky (US)", LA: "Louisiana (US)", MA: "Massachusetts (US)", MD: "Maryland (US)", ME: "Maine (US)", MI: "Michigan (US)", MN: "Minnesota (US)",
+  MO: "Missouri (US)", MS: "Mississippi (US)", MT: "Montana (US)", NC: "North Carolina (US)", ND: "North Dakota (US)", NE: "Nebraska (US)", NH: "New Hampshire (US)", NJ: "New Jersey (US)",
+  NM: "New Mexico (US)", NV: "Nevada (US)", NY: "New York (US)", OH: "Ohio (US)", OK: "Oklahoma (US)", OR: "Oregon (US)", PA: "Pennsylvania (US)", RI: "Rhode Island (US)",
+  SC: "South Carolina (US)", SD: "South Dakota (US)", TN: "Tennessee (US)", TX: "Texas (US)", UT: "Utah (US)", VA: "Virginia (US)", VT: "Vermont (US)", WA: "Washington (US)",
+  WI: "Wisconsin (US)", WV: "West Virginia (US)", WY: "Wyoming (US)"};
 const ICON = {plumber:"🔧", electrician:"⚡", roofer:"🏠", hvac:"❄️", painter:"🎨", landscaper:"🌿", cleaner:"🧽", mover:"🚚", renovator:"🔨", junk:"🗑️", locksmith:"🔑", pest:"🐜",
   appliance:"🔌", auto:"🚗", events:"📸", childcare:"👶", beauty:"💇", fitness:"💪", accountant:"📊", lawyer:"⚖️", tech:"💻", website:"🌐", mkt:"📣", vet_pet:"🐕", dentist:"🦷", repair:"🛠️"};
 Object.assign(VLABEL, {framer: "Framer / framing", drywaller: "Drywall / taping", mason: "Masonry / concrete", flooring: "Flooring / tile", siding: "Siding / windows / insulation",
@@ -413,10 +423,10 @@ function render() {
   const slice = VIEW.slice(page * PER, (page + 1) * PER);
   $("pblist").innerHTML = slice.length ? slice.map(r => {
     const link = r.u ? `<a class="btn bgo" style="text-decoration:none" href="${esc(r.u)}" target="_blank" rel="noopener">Open ad ↗</a>`
-      : `<a class="btn bgo" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(r.n + " " + r.c + " " + r.p)}">Look them up ↗</a>`;
+      : `<a class="btn bgo" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/search?q=${enc(r.n + " " + r.c + " " + r.p)}">Look them up ↗</a>`;
     const contact = [r.ph ? `<a href="tel:${esc(r.ph.replace(/\D/g, ""))}">📞 ${esc(r.ph)}</a>` : "", r.em ? `<a href="mailto:${esc(r.em)}">✉ ${esc(r.em)}</a>` : "",
       r.w ? `<a href="${esc(/^https?:/.test(r.w) ? r.w : "https://" + r.w)}" target="_blank" rel="noopener">🌐 ${esc(r.w.replace(/^https?:\/\/(www\.)?/, ""))}</a>` : ""].join("");
-    const jq = (scope) => `jobs.html?t=${encodeURIComponent(r.t)}&c=${encodeURIComponent(r.c)}&p=${encodeURIComponent(r.p)}&scope=${scope}&n=${encodeURIComponent(r.n.slice(0, 60))}&ph=${encodeURIComponent(r.ph)}&em=${encodeURIComponent(r.em)}`;
+    const jq = (scope) => `jobs.html?t=${enc(r.t)}&c=${enc(r.c)}&p=${enc(r.p)}&scope=${scope}&n=${enc(r.n.slice(0, 60))}&ph=${enc(r.ph)}&em=${enc(r.em)}`;
     const bw = r.bw > 0 ? `<a class="pbuyers" href="${jq("city")}" title="See the ${r.bw} job${r.bw > 1 ? "s" : ""} in ${esc(r.c)}">🔥 ${r.bw} job${r.bw > 1 ? "s" : ""} asking in ${esc(r.c)} ›</a>`
       : r.bp > 0 ? `<a class="pbuyers" style="background:#fb923c33;color:#fb923c" href="${jq("prov")}" title="See the ${r.bp} jobs across ${esc(PROVN[r.p] || r.p)}">${r.bp} job${r.bp > 1 ? "s" : ""} in ${esc(PROVN[r.p] || r.p)} ›</a>` : "";
     return `<div class="pcard"><div class="pav">${ICON[r.t] || "🛠️"}</div>
