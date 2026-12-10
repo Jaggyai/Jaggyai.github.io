@@ -229,6 +229,42 @@ a{color:inherit}
 .kpi::after{background:var(--acc)!important;opacity:.10!important}
 
 /*THEME-END*/
+/* ===== Trending niches tab (2026-12-09): weekly data from trends.py ===== */
+.trend-intro{margin:0 0 16px}
+.trend-intro h2{font-size:22px;font-weight:800;color:var(--brand,#0b5a44);margin:0 0 4px}
+.trend-sub{color:var(--muted);font-size:14px;margin:0}
+.trend-note{color:var(--muted);font-size:13px;line-height:1.5;margin:6px 0 0}
+.trend-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:900px){.trend-grid{grid-template-columns:minmax(0,1fr)}}
+.trend-card{padding:18px 20px}
+.trend-card h3{margin:0;font-size:18px;font-weight:800;color:var(--text)}
+.trend-card .trend-sub{margin:2px 0 12px}
+.tchart{display:flex;flex-direction:column;gap:2px}
+.trow{display:grid;grid-template-columns:22px minmax(96px,40%) minmax(0,1fr);align-items:center;gap:8px;padding:3px 6px;border-radius:8px;outline:none}
+.trow:hover,.trow:focus-visible{background:#eef6f2}
+.trow:focus-visible{box-shadow:inset 0 0 0 2px #0e7a5c}
+.trank{color:var(--muted);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+.tname{font-size:14px;line-height:1.25;color:var(--text);overflow-wrap:anywhere}
+.tdir{color:var(--muted);font-size:11px;margin-left:5px;white-space:nowrap}
+.ttrack{display:flex;align-items:center;gap:6px;min-height:22px;border-left:1px solid #c9d6cf}
+.tbar{display:block;height:18px;background:#0e7a5c;border-radius:0 4px 4px 0;min-width:2px;transition:filter .15s}
+.trow:hover .tbar,.trow:focus-visible .tbar{filter:brightness(1.2)}
+.tval{font-size:13px;font-weight:700;color:var(--text);white-space:nowrap}
+.tfoot{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:12px}
+.tfoot .trend-note{margin:0}
+.tview{font:inherit;font-size:13px;font-weight:700;color:var(--brand,#0b5a44);background:#fff;border:1.5px solid #cfe0d7;border-radius:10px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+.tview:hover{border-color:var(--acc)}
+.ttable{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+.ttable th,.ttable td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.ttable th{color:var(--muted);font-weight:700}
+.ttable .num{text-align:right;font-variant-numeric:tabular-nums}
+#ttip{position:fixed;z-index:60;pointer-events:none;background:#fff;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 11px;box-shadow:0 10px 24px -12px rgba(11,58,45,.45);font-size:13px;line-height:1.5;max-width:260px}
+#ttip b{font-size:15px}
+#ttip .k{display:inline-block;width:12px;height:2px;background:#0e7a5c;vertical-align:middle;margin-right:6px}
+#ttip .m{color:var(--muted)}
+/* phones: the tab bar scrolls sideways inside the header instead of widening the whole page */
+@media (max-width:720px){header .tabs{flex:1 1 100%;min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none}header .tabs::-webkit-scrollbar{display:none}
+  .offerlbl{max-width:100%;min-width:0;flex-wrap:wrap}#b-vert{max-width:100%;min-width:0}}
 </style>
 </head>
 <body>
@@ -245,7 +281,7 @@ a{color:inherit}
 <header>
   <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6M11 8v6"/></svg></div>
   <h1>Lead<span class="grad-text">Bot</span></h1>
-  <nav class="tabs"><a class="tab" href="matches.html" style="text-decoration:none;display:inline-flex;align-items:center">🤝 Matches</a><button class="tab on" data-t="buyers">🎯 Buyers looking now</button><button class="tab" data-t="db">📇 Prospect database</button><a class="tab" href="providers.html" style="text-decoration:none;display:inline-flex;align-items:center">🛠️ Work-seekers</a></nav>
+  <nav class="tabs"><a class="tab" href="matches.html" style="text-decoration:none;display:inline-flex;align-items:center">🤝 Matches</a><button class="tab on" data-t="buyers">🎯 Buyers looking now</button><button class="tab" data-t="db">📇 Prospect database</button><button class="tab" data-t="trends">📈 Trending niches</button><a class="tab" href="providers.html" style="text-decoration:none;display:inline-flex;align-items:center">🛠️ Work-seekers</a></nav>
   <span class="sp"></span>
   <span class="pill hide-sm"><span class="live"></span><span id="upd"></span></span>
   <span class="pill" id="totalpill"></span>
@@ -341,7 +377,16 @@ a{color:inherit}
       <div class="btns"><button class="btn ghost" id="prev">‹</button><span id="page" class="n"></span><button class="btn ghost" id="next">›</button></div></div>
   </section>
   </div>
+  <div id="tab-trends" hidden>
+    <div class="trend-intro">
+      <h2>Trending niches</h2>
+      <p class="trend-sub" id="trend-week">Loading trending niches…</p>
+      <p class="trend-note" id="trend-upd"></p>
+    </div>
+    <div class="trend-grid" id="trendbox"></div>
+  </div>
 </main>
+<div id="ttip" role="presentation" hidden></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -398,6 +443,7 @@ async function unlock(pw, remember) {
   try { sessionStorage.setItem("lb_pw", pw); remember ? localStorage.setItem("lb_pw", pw) : localStorage.removeItem("lb_pw"); } catch (e) {}
   $("lock").style.transition = "opacity .4s"; $("lock").style.opacity = 0; setTimeout(() => $("lock").remove(), 400);
   initBuyers();
+  loadTrends(pw);                                          // small weekly file (trends.py); never blocks the rest
   $("totalpill").textContent = "Loading the prospect database (12 MB)…";
   try {                                                    // big file (~12 MB): loads in the background
     const data = await decrypt(pw);
@@ -582,7 +628,8 @@ const bmatch = (r, sel) => !sel || (sel === "FIN" ? FINSET.has(r.v) : (r.v === s
 function initBuyers() {
   document.querySelectorAll(".tab[data-t]").forEach(b => b.onclick = () => {
     document.querySelectorAll(".tab[data-t]").forEach(x => x.classList.toggle("on", x === b));
-    $("tab-buyers").hidden = b.dataset.t !== "buyers"; $("tab-db").hidden = b.dataset.t !== "db";
+    $("tab-buyers").hidden = b.dataset.t !== "buyers"; $("tab-db").hidden = b.dataset.t !== "db"; $("tab-trends").hidden = b.dataset.t !== "trends";
+    hideTip();
   });
   const vc = {}; BUY.forEach(r => new Set([r.v, ...(r.tags || [])]).forEach(v => v && (vc[v] = (vc[v] || 0) + 1)));
   // high-demand niches (people in a stressful moment asking a licensed professional for help) are listed first, in this order
@@ -695,6 +742,94 @@ function exportCsv() {
   a.download = `leads_${new Date().toISOString().slice(0, 10)}.csv`; a.click();
   toast(`Exported ${VIEW.length.toLocaleString()} leads`);
 }
+
+/* ===== Trending niches (weekly snapshot written by trends.py, updated every Monday) ===== */
+let TRENDS = null, TRENDS_ERR = "";
+async function loadTrends(pw) {
+  try { TRENDS = await decrypt(pw, "trends.enc.json"); }
+  catch (e) { TRENDS_ERR = "Trending niches are not available yet. They update every Monday."; }
+  renderTrends();
+}
+function mk(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function trendChange(x) {
+  const d = x.week - x.prev;
+  if (!x.prev) return {glyph: "new", words: "none the week before", d};
+  if (!d) return {glyph: "", words: "same as the week before", d};
+  return {glyph: d > 0 ? "▲" : "▼", words: `${d > 0 ? "up" : "down"} ${Math.abs(d)} from ${x.prev} the week before`, d};
+}
+function hideTip() { const t = $("ttip"); if (t) t.hidden = true; }
+function showTip(ev, x, ch, row) {
+  const tip = $("ttip"); tip.replaceChildren();
+  const l1 = mk("div"); l1.appendChild(mk("span", "k")); l1.appendChild(mk("b", "", x.week.toLocaleString()));
+  l1.appendChild(document.createTextNode(x.week === 1 ? " request this week" : " requests this week"));
+  tip.appendChild(l1);
+  tip.appendChild(mk("div", "m", x.niche));
+  tip.appendChild(mk("div", "", ch.d === x.week && !x.prev ? "None the week before" : ch.words.charAt(0).toUpperCase() + ch.words.slice(1)));
+  tip.appendChild(mk("div", "m", `${x.four.toLocaleString()} in the last 4 weeks`));
+  tip.hidden = false;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let left, top;
+  if (ev) { left = ev.clientX + 14; top = ev.clientY + 14; }
+  else { const r = row.getBoundingClientRect(); left = r.left + r.width * 0.45; top = r.bottom + 6; }
+  if (left + w > innerWidth - 8) left = Math.max(8, (ev ? ev.clientX - 14 : innerWidth - 8) - w);
+  if (top + h > innerHeight - 8) top = Math.max(8, (ev ? ev.clientY : row.getBoundingClientRect().top) - h - 10);
+  tip.style.left = left + "px"; tip.style.top = top + "px";
+}
+function trendCard(name, d, coverage) {
+  const card = mk("section", "panel trend-card");
+  card.appendChild(mk("h3", "", name));
+  card.appendChild(mk("p", "trend-sub", `Top ${d.top.length} of ${d.niches} niches · ${d.total_week.toLocaleString()} buyer requests this week`));
+  const chart = mk("div", "tchart"); chart.setAttribute("role", "list"); chart.setAttribute("aria-label", `${name}: niches ranked by buyer requests this week`);
+  const max = Math.max(1, ...d.top.map(x => x.week));
+  d.top.forEach((x, i) => {
+    const ch = trendChange(x);
+    const row = mk("div", "trow"); row.setAttribute("role", "listitem"); row.tabIndex = 0;
+    row.setAttribute("aria-label", `${i + 1}. ${x.niche}: ${x.week} requests this week, ${ch.words}. ${x.four} in the last 4 weeks.`);
+    row.appendChild(mk("span", "trank", String(i + 1)));
+    const nm = mk("span", "tname", x.niche);
+    if (ch.glyph) { const g = mk("span", "tdir", ch.glyph); g.setAttribute("aria-hidden", "true"); nm.appendChild(g); }
+    row.appendChild(nm);
+    const tr = mk("span", "ttrack"), bar = mk("span", "tbar");
+    bar.style.width = (x.week / max * 80) + "%";
+    tr.appendChild(bar); tr.appendChild(mk("span", "tval", x.week.toLocaleString()));
+    row.appendChild(tr);
+    row.addEventListener("pointermove", ev => showTip(ev, x, ch, row));
+    row.addEventListener("pointerleave", hideTip);
+    row.addEventListener("focus", () => showTip(null, x, ch, row));
+    row.addEventListener("blur", hideTip);
+    chart.appendChild(row);
+  });
+  card.appendChild(chart);
+  const foot = mk("div", "tfoot");
+  foot.appendChild(mk("p", "trend-note", coverage));
+  const btn = mk("button", "tview", "Show as table"); btn.type = "button";
+  foot.appendChild(btn); card.appendChild(foot);
+  const tbl = mk("table", "ttable"); tbl.hidden = true;
+  const head = mk("tr");
+  [["#", "num"], ["Niche", ""], ["This week", "num"], ["Week before", "num"], ["Change", "num"], ["Last 4 weeks", "num"]].forEach(([t, c]) => head.appendChild(mk("th", c, t)));
+  const thead = mk("thead"); thead.appendChild(head); tbl.appendChild(thead);
+  const tb = mk("tbody");
+  d.top.forEach((x, i) => {
+    const r = mk("tr"), dd = x.week - x.prev;
+    [[String(i + 1), "num"], [x.niche, ""], [x.week.toLocaleString(), "num"], [x.prev.toLocaleString(), "num"],
+     [x.prev ? (dd > 0 ? "+" : "") + dd : "new", "num"], [x.four.toLocaleString(), "num"]].forEach(([t, c]) => r.appendChild(mk("td", c, t)));
+    tb.appendChild(r);
+  });
+  tbl.appendChild(tb); card.appendChild(tbl);
+  btn.onclick = () => { tbl.hidden = !tbl.hidden; btn.textContent = tbl.hidden ? "Show as table" : "Hide table"; };
+  return card;
+}
+function renderTrends() {
+  const box = $("trendbox"); if (!box) return;
+  box.replaceChildren();
+  if (!TRENDS) { $("trend-week").textContent = TRENDS_ERR || "Loading trending niches…"; return; }
+  $("trend-week").textContent = `Niches ranked by buyer requests in the week of ${TRENDS.week}. Arrows compare with ${TRENDS.prev_week}; hover or tab to a bar for details.`;
+  $("trend-upd").textContent = `Updated every Monday · last update ${TRENDS.updated}. A buyer request is a person publicly asking for a service. Posts from groups with no location are not counted, and small numbers swing from week to week.`;
+  const st = TRENDS.usa.states || [];
+  box.appendChild(trendCard("Canada", TRENDS.canada, "From Reddit city and province communities across Canada, plus Kijiji and Craigslist."));
+  box.appendChild(trendCard("USA", TRENDS.usa, `Covers ${st.length ? st.join(", ") : "no states yet"} only, so it is not the whole country.`));
+}
+addEventListener("scroll", hideTip, {passive: true});
 </script>
 </body>
 </html>
