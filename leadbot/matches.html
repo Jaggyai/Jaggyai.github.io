@@ -396,6 +396,8 @@ details.tpl .row input{font:inherit;font-size:12.5px;padding:6px 9px;border-radi
 <script>
 const $ = id => document.getElementById(id);
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+// encodeURIComponent throws "URI malformed" on half an emoji (a name cut at 60 characters can end in one), which used to blank the whole list
+const enc = s => { s = String(s ?? ""); try { return encodeURIComponent(s); } catch (e) { return encodeURIComponent(s.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDFFF]/g, m => m.length === 2 ? m : "")); } };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ago = d => { const t = Date.parse(d); if (!t) return ""; const m = Math.max(0, (Date.now() - t) / 60000);
   return m < 60 ? Math.round(m) + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " d ago"; };
@@ -407,7 +409,15 @@ const VLABEL = {majorproject:"Major construction project ($M)", medspa:"Med-spa 
 Object.assign(VLABEL, {framer: "Framer / framing", drywaller: "Drywall / taping", mason: "Masonry / concrete", flooring: "Flooring / tile", siding: "Siding / windows / insulation",
   excavation: "Excavation / demolition / paving", welder: "Welder / metal fabrication", carpenter: "Carpenter / finish carpentry"});
 const PROVN = {AB: "Alberta", BC: "British Columbia", MB: "Manitoba", NB: "New Brunswick", NL: "Newfoundland & Labrador", NS: "Nova Scotia", NT: "Northwest Territories", NU: "Nunavut",
-  ON: "Ontario", PE: "Prince Edward Island", QC: "Quebec", SK: "Saskatchewan", YT: "Yukon"};
+  ON: "Ontario", PE: "Prince Edward Island", QC: "Quebec", SK: "Saskatchewan", YT: "Yukon",
+  // US states (LeadBot also collects buyer requests from US city communities)
+  AK: "Alaska (US)", AL: "Alabama (US)", AR: "Arkansas (US)", AZ: "Arizona (US)", CA: "California (US)", CO: "Colorado (US)", CT: "Connecticut (US)", DC: "Washington DC (US)",
+  DE: "Delaware (US)", FL: "Florida (US)", GA: "Georgia (US)", HI: "Hawaii (US)", IA: "Iowa (US)", ID: "Idaho (US)", IL: "Illinois (US)", IN: "Indiana (US)",
+  KS: "Kansas (US)", KY: "Kentucky (US)", LA: "Louisiana (US)", MA: "Massachusetts (US)", MD: "Maryland (US)", ME: "Maine (US)", MI: "Michigan (US)", MN: "Minnesota (US)",
+  MO: "Missouri (US)", MS: "Mississippi (US)", MT: "Montana (US)", NC: "North Carolina (US)", ND: "North Dakota (US)", NE: "Nebraska (US)", NH: "New Hampshire (US)", NJ: "New Jersey (US)",
+  NM: "New Mexico (US)", NV: "Nevada (US)", NY: "New York (US)", OH: "Ohio (US)", OK: "Oklahoma (US)", OR: "Oregon (US)", PA: "Pennsylvania (US)", RI: "Rhode Island (US)",
+  SC: "South Carolina (US)", SD: "South Dakota (US)", TN: "Tennessee (US)", TX: "Texas (US)", UT: "Utah (US)", VA: "Virginia (US)", VT: "Vermont (US)", WA: "Washington (US)",
+  WI: "Wisconsin (US)", WV: "West Virginia (US)", WY: "Wyoming (US)"};
 const CHILD = {renovator: ["framer", "drywaller", "mason", "flooring", "siding", "excavation", "welder", "carpenter"]};
 const PER = 20;
 let BUY = [], PRO = [], JOBS = [], VIEW = [], page = 0;
@@ -605,7 +615,7 @@ function proCard(x, k, i, liked) {
 function contractorBlock(b) {
   if (b.src !== "permit") return "";
   if (!b.gn) return `<div class="mc-note">No contractor is named on this permit and owners aren't published. Reach them with a flyer or door-knock at the address, or the contractor named on the site sign.</div>`;
-  const find = `<a class="lnk" href="https://www.google.com/search?q=${encodeURIComponent('"' + b.gn + '" ' + (b.c || "") + " phone")}" target="_blank" rel="noopener">🔎 find their phone ↗</a>`;
+  const find = `<a class="lnk" href="https://www.google.com/search?q=${enc('"' + b.gn + '" ' + (b.c || "") + " phone")}" target="_blank" rel="noopener">🔎 find their phone ↗</a>`;
   return `<div class="mc-co"><b style="color:var(--brand)">${b.gk === "contractor" ? "Contractor of record" : "Applicant"}:</b> <b>${esc(b.gn)}</b>` +
     (b.gp ? `<a class="lnk" href="tel:${esc(digits(b.gp))}">📞 ${esc(b.gp)}</a>` : "") + (b.ge ? `<a class="lnk" href="mailto:${esc(b.ge)}">✉ ${esc(b.ge)}</a>` : "") +
     (b.gw ? `<a class="lnk" href="${esc(webUrl(b.gw))}" target="_blank" rel="noopener">🌐 site</a>` : "") + (b.gp || b.ge ? "" : find) + `</div>`;
@@ -614,7 +624,7 @@ function render() {
   const slice = JOBS.slice(page * PER, (page + 1) * PER);
   $("mlist").innerHTML = slice.length ? slice.map((j, i) => {
     const b = j.b, s = ST[b.id] || {}, stv = s.s || "new", liked = new Set(s.likes || []), passed = new Set(s.pass || []);
-    const link = b.src === "permit" ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${b.addr || ""}, ${b.c || ""}, ${b.p || ""}`) : (b.u || "");
+    const link = b.src === "permit" ? "https://www.google.com/maps/search/?api=1&query=" + enc(`${b.addr || ""}, ${b.c || ""}, ${b.p || ""}`) : (b.u || "");
     const bc = [b.cph ? `<a class="lnk" href="tel:${esc(digits(b.cph))}">📞 ${esc(b.cph)}</a>` : "", b.ce ? `<a class="lnk" href="mailto:${esc(b.ce)}">✉ ${esc(b.ce)}</a>` : ""].join("");
     const kind = b.src === "reddit" ? "Asked for help" : b.src === "permit" ? "Project starting" : "Government tender";
     const shown = j.pros.map((x, k) => ({x, k})).filter(o => !passed.has(o.x.p.id)).slice(0, 6);
@@ -677,7 +687,7 @@ function init() {
       setState(idx, {[key]: [...arr]}); const y = scrollY; render(); scrollTo(0, y); return;
     }
     const t = e.target.closest("[data-copy],[data-more]"); if (!t) return;
-    if (t.dataset.more !== undefined) { const j = JOBS[page * PER + +t.dataset.more]; location.href = "providers.html?t=" + encodeURIComponent((j.pros[0] || {p: {t: ""}}).p.t); return; }
+    if (t.dataset.more !== undefined) { const j = JOBS[page * PER + +t.dataset.more]; location.href = "providers.html?t=" + enc((j.pros[0] || {p: {t: ""}}).p.t); return; }
     const j = JOBS[page * PER + +t.dataset.j]; const k = t.dataset.p !== undefined ? j.pros[+t.dataset.p].p : (j.pros[0] || {}).p;
     copy(msg(t.dataset.copy, j, k)); if (!(ST[j.b.id] || {}).s) { setState(+t.dataset.j, {s: "contacted"}); apply(true); }
   });
