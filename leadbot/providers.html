@@ -93,6 +93,9 @@ main{max-width:1440px;margin:0 auto;padding:20px}
 .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted)}
 .search input{width:100%;padding-left:36px}
 .toolbar select{flex:0 1 170px;min-width:0}
+.toolbar #b-vert{flex:0 1 300px}
+.toolbar #b-src{flex:0 1 250px}
+.toolbar #b-prov{flex:0 1 215px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 2px 12px}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:color-mix(in srgb,var(--violet) 18%,transparent);border:1px solid color-mix(in srgb,var(--violet) 40%,transparent);cursor:pointer}
 .chip:hover{border-color:var(--pink)}
@@ -158,6 +161,13 @@ tbody tr:hover{background:color-mix(in srgb,var(--violet) 8%,transparent)}
 .pager .n{color:var(--muted);font-weight:600}
 .pager .btns{display:flex;gap:8px;align-items:center}
 .empty{padding:60px 20px;text-align:center;color:var(--muted)}
+.empty p{margin:0 0 6px;font-size:15.5px;font-weight:600;color:var(--text)}
+.bmore{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 16px;font-size:13px;color:var(--muted)}
+.bmore b{color:var(--text);margin-right:4px}
+.bmore button{font:inherit;font-size:13px;font-weight:600;padding:7px 14px;border-radius:99px;border:1.5px solid #cfe0d7;background:var(--card-solid);color:var(--text);cursor:pointer;transition:border-color .15s,background .15s}
+.bmore button:hover,.bmore button:focus-visible{border-color:var(--green);background:color-mix(in srgb,var(--green) 8%,var(--card-solid));outline:0}
+.bmore button span{margin-left:8px;font-weight:700;color:var(--green)}
+.empty .bmore{justify-content:center;padding:14px 0 0}
 .toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,120px);background:var(--card-solid);border:1px solid var(--line);box-shadow:var(--glow);padding:12px 18px;border-radius:14px;font-weight:700;transition:transform .35s cubic-bezier(.2,.8,.2,1);z-index:60}
 .toast.show{transform:translate(-50%,0)}
 
@@ -339,11 +349,12 @@ const enc = s => { s = String(s ?? ""); try { return encodeURIComponent(s); } ca
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ago = d => { const t = Date.parse(d); if (!t) return ""; const m = Math.max(0, (Date.now() - t) / 60000);
   return m < 60 ? Math.round(m) + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " d ago"; };
-const VLABEL = {majorproject:"Major construction project ($M)", medspa:"Med-spa / aesthetics", mealprep:"Meal prep / personal chef", homesale:"Home seller (by owner)", str_host:"Airbnb / short-term rental host", plumber:"Plumber", electrician:"Electrician", roofer:"Roofer", hvac:"HVAC / furnace", painter:"Painter", landscaper:"Landscaping / yard",
+const VLABEL = {rentseek:"A place to rent", buyseek:"A home to buy", majorproject:"Major construction project ($M)", medspa:"Med-spa / aesthetics", mealprep:"Meal prep / personal chef", homesale:"Home seller (by owner)", str_host:"Airbnb / short-term rental host", plumber:"Plumber", electrician:"Electrician", roofer:"Roofer", hvac:"HVAC / furnace", painter:"Painter", landscaper:"Landscaping / yard",
   cleaner:"Cleaning service", mover:"Movers", renovator:"Renovation / contractor", realtor:"Realtor", mortgage:"Mortgage broker", dentist:"Dentist",
   lawyer:"Lawyer", accountant:"Accountant / tax", insurance:"Insurance broker", web:"Web / marketing", auto:"Auto repair", pest:"Pest control",
   events:"Events / photo / catering", locksmith:"Locksmith", junk:"Junk removal", appliance:"Appliance repair", vet_pet:"Vet / pet services",
-  fitness:"Fitness / coach", childcare:"Childcare / tutoring", mkt:"Social media & digital marketing", website:"Website services", lifeins:"Life insurance", mortrenew:"Mortgage renewal / shopping around", newcomer:"Newcomer to Canada", debt:"Debt / CRA / back-tax trouble", elder:"Aging parent / estate planning", divorce:"Separation / divorce", selftax:"Self-employed / gig-worker taxes", bizcra:"Small-business CRA trouble (GST/HST, payroll)", landlord:"Landlord / tenant dispute", homeins:"Home / auto insurance shopping", lifeevent:"Life insurance - life event (not asked yet)", affiliate:"Affiliate marketing", ai:"AI & automation", menopause:"Menopause products & advice", b2b:"Other business services", beauty:"Hair / beauty / tattoo", therapy:"Therapist / counsellor", repair:"Repair / refinishing", tech:"IT / smart home"};
+  fitness:"Fitness / coach", childcare:"Childcare / tutoring", mkt:"Social media & digital marketing", website:"Website services", lifeins:"Life insurance", mortrenew:"Mortgage renewal / shopping around", newcomer:"Newcomer to Canada", debt:"Debt / CRA / back-tax trouble", elder:"Aging parent / estate planning", divorce:"Separation / divorce", selftax:"Self-employed / gig-worker taxes", bizcra:"Small-business CRA trouble (GST/HST, payroll)", landlord:"Landlord / tenant dispute", homeins:"Home / auto insurance shopping", lifeevent:"Life insurance - life event (not asked yet)", affiliate:"Affiliate marketing", ai:"AI & automation", menopause:"Menopause products & advice", b2b:"Other business services", beauty:"Hair / beauty / tattoo", therapy:"Therapist / counsellor", repair:"Repair / refinishing", tech:"IT / smart home", carpenter:"Carpenter", drywaller:"Drywall", excavation:"Excavation", flooring:"Flooring", framer:"Framing",
+  mason:"Masonry / stonework", siding:"Siding", supp_hair:"Hair-growth supplements", supp_collagen:"Collagen supplements"};
 const PROVN = {AB: "Alberta", BC: "British Columbia", MB: "Manitoba", NB: "New Brunswick", NL: "Newfoundland & Labrador", NS: "Nova Scotia", NT: "Northwest Territories", NU: "Nunavut",
   ON: "Ontario", PE: "Prince Edward Island", QC: "Quebec", SK: "Saskatchewan", YT: "Yukon",
   // US states (LeadBot also collects buyer requests from US city communities)
