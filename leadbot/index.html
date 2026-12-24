@@ -304,7 +304,7 @@ a{color:inherit}
 <main>
   <div id="tab-buyers">
     <p class="lead-def"><b>People who asked for something they need.</b> Each one posted the request themselves, in public.
-      Choose what they are looking for, then where. For owners’ own ads, government contracts, building projects or new businesses, change the box that says “People who asked for it”. <span id="bupd" style="margin-left:6px;color:var(--muted);font-size:12px"></span></p>
+      Choose what they are looking for, then where. Or pick the place first: the list of needs then shows only what people there are asking for. For owners’ own ads, government contracts, building projects or new businesses, change the box that says “People who asked for it”. <span id="bupd" style="margin-left:6px;color:var(--muted);font-size:12px"></span></p>
     <section class="kpis kpis4" id="bkpis"></section>
     <section class="panel">
       <div class="toolbar">
@@ -670,20 +670,26 @@ function refreshVerts() {     // the "People looking for" list. The number besid
     const each = v => { has[v] = 1; if (on) vc[v] = (vc[v] || 0) + 1; };
     if (r.v) each(r.v);
     if (r.tags && r.tags.length) new Set(r.tags).forEach(t => { if (t && t !== r.v) each(t); }); });
+  // Works backwards too (Jag, 2026-12-23: "if i pick british columbia the people looking for filter will then show me how many people in those niches
+  // are in british columbia"). With a province or a city chosen the list holds only what people THERE are asking for, like the province and city boxes
+  // already do for a chosen need; the need that is chosen stays in the list even at 0, so nothing changes without a word.
+  const placed = !!(f.p || f.c), where = f.c && f.c !== "-" ? f.c : f.p && f.p !== "-" ? (PROVN[f.p] || f.p) : "";
+  const show = v => !placed || vc[v] > 0 || v === keep;
   sel.innerHTML = "";
-  sel.appendChild(new Option(`anything (${nAll.toLocaleString()})`, ""));
+  sel.appendChild(new Option(`anything${where ? " in " + where : ""} (${nAll.toLocaleString()})`, ""));
   const mk = v => new Option(`${(s === "owner" && OWNLABEL[v]) || VLABEL[v] || v} (${(vc[v] || 0).toLocaleString()})`, v);
-  const grp = label => { const g = document.createElement("optgroup"); g.label = label; sel.appendChild(g); return g; };
-  const gh = grp("🏠 Housing needed");                                           // first in the list (Jag, 2026-12-22)
-  gh.appendChild(new Option(`Housing needed: to rent or to buy (${nH.toLocaleString()})`, "HOUSING"));
-  HOUSING.forEach(v => gh.appendChild(mk(v)));
-  sel.appendChild(new Option(`💼 Money, mortgage and insurance help · Fica (${nFin.toLocaleString()})`, "FIN"));
+  const grp = (label, opts) => { if (!opts.length) return; const g = document.createElement("optgroup"); g.label = label; sel.appendChild(g); opts.forEach(o => g.appendChild(o)); };
+  const house = HOUSING.filter(show).map(mk);                                    // first in the list (Jag, 2026-12-22)
+  if (!placed || nH || keep === "HOUSING") house.unshift(new Option(`Housing needed: to rent or to buy (${nH.toLocaleString()})`, "HOUSING"));
+  grp("🏠 Housing needed", house);
+  if (!placed || nFin || keep === "FIN") sel.appendChild(new Option(`💼 Money, mortgage and insurance help · Fica (${nFin.toLocaleString()})`, "FIN"));
   // high-demand niches (people in a stressful moment asking a licensed professional for help) are listed first, in this order
-  const g1 = grp("⭐ Money, legal and life changes"), g2 = grp("Home services, business and more");
-  PRIORITY.forEach(v => { if (has[v] || v === keep) g1.appendChild(mk(v)); });
-  Object.keys(has).filter(v => !PRIORITY.includes(v) && !HOUSING.includes(v))
-    .sort((a, b) => (vc[b] || 0) - (vc[a] || 0) || (VLABEL[a] || a).localeCompare(VLABEL[b] || b)).forEach(v => g2.appendChild(mk(v)));
-  if (keep && ![...sel.options].some(o => o.value === keep)) g2.appendChild(mk(keep));
+  const rest = Object.keys(has).filter(v => !PRIORITY.includes(v) && !HOUSING.includes(v) && show(v))
+    .sort((a, b) => (vc[b] || 0) - (vc[a] || 0) || (VLABEL[a] || a).localeCompare(VLABEL[b] || b)).map(mk);
+  if (ONE(keep) && !has[keep] && !PRIORITY.includes(keep) && !HOUSING.includes(keep)) rest.push(mk(keep));
+  grp("⭐ Money, legal and life changes", PRIORITY.filter(v => (has[v] || v === keep) && show(v)).map(mk));
+  grp("Home services, business and more", rest);
+  if (keep && ![...sel.options].some(o => o.value === keep)) sel.appendChild(mk(keep));
   sel.value = keep;
 }
 
@@ -695,7 +701,7 @@ function initBuyers() {
   });
   // a post in a Canada-wide community (r/PersonalFinanceCanada, r/legaladvicecanada ...) is Canadian even when its text names no place
   BUY.forEach(r => { r.k = kindOf(r); if (!r.ca && r.src === "reddit" && r.sub && !/\s/.test(r.sub) && /canad/i.test(r.sub)) r.ca = 1; });
-  ["b-vert", "b-prov", "b-city", "b-src", "b-age", "b-sort", "b-tg", "b-tc", "b-te", "b-ca", "b-urg", "b-em"].forEach(id => $(id).addEventListener("change", () => { bpage = 0; if (id === "b-prov") $("b-city").value = ""; applyBuyers(); }));
+  ["b-vert", "b-prov", "b-city", "b-src", "b-age", "b-sort", "b-tg", "b-tc", "b-te", "b-ca", "b-urg", "b-em"].forEach(id => $(id).addEventListener("change", () => { bpage = 0; if (id === "b-prov") $("b-city").value = ""; if (id === "b-city") cityProv(); applyBuyers(); }));
   $("blist").addEventListener("click", e => { const b = e.target.closest("[data-h]"); if (b) applyHint(+b.dataset.h); });
   $("bprev").onclick = () => { if (bpage > 0) { bpage--; renderBuyers(); scrollTo({top: 0, behavior: "smooth"}); } };
   $("bnext").onclick = () => { if ((bpage + 1) * BPAGE < BVIEW.length) { bpage++; renderBuyers(); scrollTo({top: 0, behavior: "smooth"}); } };
@@ -711,7 +717,7 @@ function initBuyers() {
       $("bupd").after(w); } }
   applyBuyers();
   { const qs = new URLSearchParams(location.search);     // links from the Work-seekers page: ?v=<trade>&c=<city>
-    if (qs.get("v")) { setSel($("b-vert"), qs.get("v")); applyBuyers(); if (qs.get("c")) { $("b-city").value = qs.get("c"); applyBuyers(); } } }
+    if (qs.get("v")) { setSel($("b-vert"), qs.get("v")); applyBuyers(); if (qs.get("c")) { $("b-city").value = qs.get("c"); cityProv(); applyBuyers(); } } }
   try { setTimeout(() => localStorage.setItem("lb_last_visit", String(Date.now())), 4000); } catch (e) {}
 }
 const PROVN = {AB: "Alberta", BC: "British Columbia", MB: "Manitoba", NB: "New Brunswick", NL: "Newfoundland & Labrador", NS: "Nova Scotia", NT: "Northwest Territories", NU: "Nunavut",
@@ -748,6 +754,14 @@ function refreshCities() {     // province list + city list, A-Z. The number bes
   if (cnone || keep === "-") sel.appendChild(new Option(`City not given (${cnone.toLocaleString()})`, "-"));
   if (keep && keep !== "-" && !m.has(keep)) sel.appendChild(new Option(`${keep} (0)`, keep));
   sel.value = keep;
+}
+function cityProv() {     // a city chosen while the province box says "Any province or state": the province fills itself in, when every lead of that
+  // city is in ONE province. A name shared by two places ("Vancouver" in BC and in Washington) is left alone, so no lead drops out of the list unseen.
+  const f = bfilters(), now = Date.now(), ps = new Set();
+  if (f.p || !f.c || f.c === "-") return;
+  for (const r of BUY) if (r.c === f.c && bpass(r, {...f, p: "", c: ""}, now)) { ps.add(r.p || ""); if (ps.size > 1) return; }
+  const p = [...ps][0];
+  if (p) setSel($("b-prov"), p);
 }
 function bfilters() {
   return {v: $("b-vert").value, c: $("b-city").value, p: $("b-prov").value, s: $("b-src").value, age: +$("b-age").value, ca: $("b-ca").checked,
