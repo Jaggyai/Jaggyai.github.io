@@ -92,6 +92,9 @@ main{max-width:1440px;margin:0 auto;padding:20px}
 .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted)}
 .search input{width:100%;padding-left:36px}
 .toolbar select{flex:0 1 170px;min-width:0}
+.toolbar #b-vert{flex:0 1 300px}
+.toolbar #b-src{flex:0 1 250px}
+.toolbar #b-prov{flex:0 1 215px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 2px 12px}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:color-mix(in srgb,var(--violet) 18%,transparent);border:1px solid color-mix(in srgb,var(--violet) 40%,transparent);cursor:pointer}
 .chip:hover{border-color:var(--pink)}
@@ -157,6 +160,13 @@ tbody tr:hover{background:color-mix(in srgb,var(--violet) 8%,transparent)}
 .pager .n{color:var(--muted);font-weight:600}
 .pager .btns{display:flex;gap:8px;align-items:center}
 .empty{padding:60px 20px;text-align:center;color:var(--muted)}
+.empty p{margin:0 0 6px;font-size:15.5px;font-weight:600;color:var(--text)}
+.bmore{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 16px;font-size:13px;color:var(--muted)}
+.bmore b{color:var(--text);margin-right:4px}
+.bmore button{font:inherit;font-size:13px;font-weight:600;padding:7px 14px;border-radius:99px;border:1.5px solid #cfe0d7;background:var(--card-solid);color:var(--text);cursor:pointer;transition:border-color .15s,background .15s}
+.bmore button:hover,.bmore button:focus-visible{border-color:var(--green);background:color-mix(in srgb,var(--green) 8%,var(--card-solid));outline:0}
+.bmore button span{margin-left:8px;font-weight:700;color:var(--green)}
+.empty .bmore{justify-content:center;padding:14px 0 0}
 .toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,120px);background:var(--card-solid);border:1px solid var(--line);box-shadow:var(--glow);padding:12px 18px;border-radius:14px;font-weight:700;transition:transform .35s cubic-bezier(.2,.8,.2,1);z-index:60}
 .toast.show{transform:translate(-50%,0)}
 
@@ -293,18 +303,18 @@ a{color:inherit}
 
 <main>
   <div id="tab-buyers">
-    <p class="lead-def"><b>Qualified leads</b> = people and businesses who are <i>actively looking</i> for a service right now &mdash; not just a list of companies.
-      Pick what your client sells and see who needs it today. <span id="bupd" style="margin-left:6px;color:var(--muted);font-size:12px"></span></p>
+    <p class="lead-def"><b>People who asked for something they need.</b> Each one posted the request themselves, in public.
+      Choose what they are looking for, then where. For owners’ own ads, government contracts, building projects or new businesses, change the box that says “People who asked for it”. <span id="bupd" style="margin-left:6px;color:var(--muted);font-size:12px"></span></p>
     <section class="kpis kpis4" id="bkpis"></section>
     <section class="panel">
       <div class="toolbar">
-        <button class="btn" id="b-tbtn" type="button" title="Show only government tenders (IT, web, marketing, trades...)">🏛️ Government tenders</button>
-        <label class="offerlbl">My client sells
-          <select id="b-vert"><option value="">everything</option></select></label>
-        <select id="b-prov" title="Province"><option value="">All provinces</option></select>
+        <button class="btn" id="b-tbtn" type="button" title="Show only government contracts that are open for bids (tenders)">🏛️ Government contracts</button>
+        <label class="offerlbl">People looking for
+          <select id="b-vert"><option value="">anything</option></select></label>
+        <select id="b-prov" title="Province or state"><option value="">Any province or state</option></select>
         <select id="b-city"><option value="">All cities</option></select>
-        <select id="b-src">
-          <option value="">All sources</option><option value="reddit">People asking (Reddit)</option><option value="permit">Projects starting (permits)</option><option value="tender">Government tenders</option><option value="newbiz">New businesses (just licensed)</option>
+        <select id="b-src" title="Which kind of lead to show">
+          <option value="asked" selected>People who asked for it</option><option value="owner">Owners’ own ads (renting out, selling, moving)</option><option value="tender">Government contracts (tenders)</option><option value="permit">Building projects starting (permits)</option><option value="newbiz">New businesses (just licensed)</option><option value="">All of these together</option>
         </select>
         <span id="tendbox" hidden>
           <select id="b-tg" title="Type of government tender">
@@ -316,10 +326,10 @@ a{color:inherit}
         </span>
         <label class="offerlbl" style="font-weight:500"><input type="checkbox" id="b-ca"> 🇨🇦 Canada only</label>
         <select id="b-age">
-          <option value="3">Last 3 days</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option>
+          <option value="3">Last 3 days</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option>
         </select>
-        <label style="display:inline-flex;align-items:center;gap:4px;margin-right:8px"><input type="checkbox" id="b-em"> 📧 email only</label><label style="display:inline-flex;align-items:center;gap:4px;margin-right:8px"><input type="checkbox" id="b-urg"> 🔥 urgent only</label><select id="b-sort"><option value="score">Best match first</option><option value="new">Newest first</option><option value="value">Biggest project first</option></select>
-        <button class="btn" id="b-csv">Export CSV</button>
+        <label style="display:inline-flex;align-items:center;gap:4px;margin-right:8px"><input type="checkbox" id="b-em"> 📧 has an email</label><label style="display:inline-flex;align-items:center;gap:4px;margin-right:8px"><input type="checkbox" id="b-urg"> 🔥 urgent only</label><select id="b-sort"><option value="score">Best match first</option><option value="new">Newest first</option><option value="value">Biggest project first</option></select>
+        <button class="btn" id="b-csv" title="Saves this list as a spreadsheet file (CSV)">Download this list</button>
       </div>
       <div id="blist"></div>
       <div class="pager"><span class="n" id="bcount"></span>
@@ -457,7 +467,7 @@ async function unlock(pw, remember) {
       src: r.src || "maps", soc: !!(r.fb || r.ig || r.li || r.tt || r.yt || r.x),
       qs: r.qs || 0, fl: new Set((r.qf || "").split(",").filter(Boolean))}));
     rescore();
-    $("upd").textContent = "Updated " + data.updated;
+    $("upd").textContent = "Business list updated " + data.updated;
     init();
   } catch (e) {
     $("totalpill").textContent = "Prospect database failed to load. Refresh to retry.";
@@ -501,7 +511,7 @@ function apply() {
     return (typeof x === "number" || typeof y === "number" ? (+x || 0) - (+y || 0) : String(x).localeCompare(String(y))) * sortDir; });
   document.querySelectorAll("th").forEach(th => { th.classList.toggle("s", th.dataset.k === sortK); th.classList.toggle("up", th.dataset.k === sortK && sortDir < 0); });
   const hotN = ALL.filter(r => r.tier === "HOT").length, qualN = ALL.filter(r => r.tier !== "COLD").length;
-  $("totalpill").textContent = `${hotN.toLocaleString()} hot prospects · ${qualN.toLocaleString()} ready · ${ALL.length.toLocaleString()} in database`;
+  $("totalpill").textContent = `${ALL.length.toLocaleString()} businesses on file · ${qualN.toLocaleString()} worth contacting · ${hotN.toLocaleString()} best bets`;
   kpis(); charts(); chips(); render();
 }
 
@@ -601,18 +611,19 @@ function render() {
 let BUY = [], BVIEW = [], bpage = 0, BUY_UPD = "";
 const BPAGE = 25;
 // how explicit the buying signal is: someone asking / a tender beats a project (maybe already hired) beats an inferred need (new business)
-const SRC_BONUS = {reddit: 10, tender: 0, permit: 0, newbiz: -8};
+const SRC_BONUS = {asked: 10, owner: 0, tender: 0, permit: 0, newbiz: -8};      // by kind of lead (r.k, see kindOf)
 let LAST_VISIT = 0;
 try { LAST_VISIT = +localStorage.getItem("lb_last_visit") || 0; } catch (e) {}
 const TGROUP = {web: "it", mkt: "mkt", renovator: "trades", electrician: "trades", plumber: "trades", hvac: "trades", landscaper: "trades", cleaner: "trades", pest: "trades", junk: "trades", locksmith: "trades",
   accountant: "prof", lawyer: "prof", insurance: "prof", realtor: "prof", mortgage: "prof", fitness: "prof", therapy: "prof"};
 const tgroup = v => TGROUP[v] || "other";
 const PRIORITY = ["mortrenew", "lifeins", "lifeevent", "newcomer", "debt", "elder", "divorce", "selftax", "bizcra", "landlord", "homeins", "insurance", "mortgage"];
-const VLABEL = {majorproject:"Major construction project ($M)", medspa:"Med-spa / aesthetics", mealprep:"Meal prep / personal chef", homesale:"Home seller (by owner)", str_host:"Airbnb / short-term rental host", plumber:"Plumber", electrician:"Electrician", roofer:"Roofer", hvac:"HVAC / furnace", painter:"Painter", landscaper:"Landscaping / yard",
+const VLABEL = {rentseek:"A place to rent", buyseek:"A home to buy", majorproject:"Major construction project ($M)", medspa:"Med-spa / aesthetics", mealprep:"Meal prep / personal chef", homesale:"Home seller (by owner)", str_host:"Airbnb / short-term rental host", plumber:"Plumber", electrician:"Electrician", roofer:"Roofer", hvac:"HVAC / furnace", painter:"Painter", landscaper:"Landscaping / yard",
   cleaner:"Cleaning service", mover:"Movers", renovator:"Renovation / contractor", realtor:"Realtor", mortgage:"Mortgage broker", dentist:"Dentist",
   lawyer:"Lawyer", accountant:"Accountant / tax", insurance:"Insurance broker", web:"Web / marketing", auto:"Auto repair", pest:"Pest control",
   events:"Events / photo / catering", locksmith:"Locksmith", junk:"Junk removal", appliance:"Appliance repair", vet_pet:"Vet / pet services",
-  fitness:"Fitness / coach", childcare:"Childcare / tutoring", mkt:"Social media & digital marketing", website:"Website services", lifeins:"Life insurance", mortrenew:"Mortgage renewal / shopping around", newcomer:"Newcomer to Canada", debt:"Debt / CRA / back-tax trouble", elder:"Aging parent / estate planning", divorce:"Separation / divorce", selftax:"Self-employed / gig-worker taxes", bizcra:"Small-business CRA trouble (GST/HST, payroll)", landlord:"Landlord / tenant dispute", homeins:"Home / auto insurance shopping", lifeevent:"Life insurance - life event (not asked yet)", affiliate:"Affiliate marketing", ai:"AI & automation", menopause:"Menopause products & advice", b2b:"Other business services", beauty:"Hair / beauty / tattoo", therapy:"Therapist / counsellor", repair:"Repair / refinishing", tech:"IT / smart home"};
+  fitness:"Fitness / coach", childcare:"Childcare / tutoring", mkt:"Social media & digital marketing", website:"Website services", lifeins:"Life insurance", mortrenew:"Mortgage renewal / shopping around", newcomer:"Newcomer to Canada", debt:"Debt / CRA / back-tax trouble", elder:"Aging parent / estate planning", divorce:"Separation / divorce", selftax:"Self-employed / gig-worker taxes", bizcra:"Small-business CRA trouble (GST/HST, payroll)", landlord:"Landlord / tenant dispute", homeins:"Home / auto insurance shopping", lifeevent:"Life insurance - life event (not asked yet)", affiliate:"Affiliate marketing", ai:"AI & automation", menopause:"Menopause products & advice", b2b:"Other business services", beauty:"Hair / beauty / tattoo", therapy:"Therapist / counsellor", repair:"Repair / refinishing", tech:"IT / smart home", carpenter:"Carpenter", drywaller:"Drywall", excavation:"Excavation", flooring:"Flooring", framer:"Framing",
+  mason:"Masonry / stonework", siding:"Siding", supp_hair:"Hair-growth supplements", supp_collagen:"Collagen supplements"};
 const ago = d => { const t = Date.parse(d); if (!t) return ""; const m = Math.max(0, (Date.now() - t) / 60000);
   return m < 60 ? Math.round(m) + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " d ago"; };
 const FINSET = new Set(["mortrenew", "mortgage", "lifeins", "insurance", "homeins", "selftax", "bizcra", "accountant", "debt", "lifeevent", "newcomer", "divorce", "elder"]);   // Fica lane: mortgages, insurance, taxes, accounting
@@ -630,7 +641,51 @@ function ficaAngle(r) {          // a ready-to-film idea for Fica (Andrea): the 
   else a = `Turn this real question into a 20-second Fica explainer.`;
   return `<div class="bmeta"><span style="color:#0b6b46;font-weight:700">🎬 Fica idea:</span><span>${esc(a)}</span></div>`;
 }
-const bmatch = (r, sel) => !sel || (sel === "FIN" ? FINSET.has(r.v) : (r.v === sel || (r.tags || []).includes(sel)));
+const HOUSING = ["rentseek", "buyseek"];   // people looking for a home to rent or to buy (home_seekers.py)
+const bmatch = (r, sel) => !sel || (sel === "FIN" ? FINSET.has(r.v) : sel === "HOUSING" ? HOUSING.includes(r.v) : (r.v === sel || (r.tags || []).includes(sel)));
+const ONE = sel => !!sel && sel !== "FIN" && sel !== "HOUSING";      // one single service is chosen
+// Kind of lead. "asked" = a person posted a request for something. "owner" = an owner's own ad (renting out, selling, a moving sale): a person
+// LeadBot thinks may need a service, who did not ask for one. The other kinds are the data sources themselves: tender, permit, newbiz.
+const OWNER_AD = /for rent by owner|rental by owner|for sale by owner|moving \/ estate sale/i;
+const kindOf = r => r.src === "reddit" ? (OWNER_AD.test(r.sub || "") ? "owner" : "asked") : r.src;
+const OWNLABEL = {landlord: "Landlords with a home to rent", homesale: "Selling a home themselves", mover: "Holding a moving or estate sale"};     // in the list of choices
+const OWNCHIP = {landlord: "Landlord with a home to rent", homesale: "Selling a home themselves", mover: "Holding a moving or estate sale"};       // on one card
+// The label on a card. A new business or a building project never asked for anything, so it must not read as if it did
+// (2026-12-22, Jag: "people looking for lawyer in victoria" listed only new businesses, each labelled "Web / marketing").
+function needLabel(r, sel) {
+  if (r.src === "newbiz") return ONE(sel) ? "May need: " + (VLABEL[sel] || sel) : "New business";
+  if (r.src === "permit" && ONE(sel) && r.v !== sel) return "May need: " + (VLABEL[sel] || sel);
+  if (r.k === "owner") return OWNCHIP[r.v] || VLABEL[r.v] || r.v;
+  return VLABEL[r.v] || r.v;
+}
+const setSel = (el, val) => { if (![...el.options].some(o => o.value === val)) el.appendChild(new Option(VLABEL[val] || val, val)); el.value = val; };
+function refreshVerts() {     // the "People looking for" list. The number beside each choice is how many leads the list shows when you pick it,
+  // with every other box left as it is now: the period, the place, the kind of lead and the ticks (2026-12-22, Jag: "says 971 for menopause but only 3 total hits?"
+  // - the number used to count every post on file, whatever its age, so it never matched the list)
+  const f = bfilters(), g = {...f, v: ""}, now = Date.now(), s = f.s, sel = $("b-vert"), keep = sel.value, vc = {}, has = {};
+  let nH = 0, nFin = 0, nAll = 0;
+  BUY.forEach(r => { if (s && r.k !== s) return;
+    const on = bpass(r, g, now);
+    if (on) { nAll++; if (HOUSING.includes(r.v)) nH++; if (FINSET.has(r.v)) nFin++; }
+    const each = v => { has[v] = 1; if (on) vc[v] = (vc[v] || 0) + 1; };
+    if (r.v) each(r.v);
+    if (r.tags && r.tags.length) new Set(r.tags).forEach(t => { if (t && t !== r.v) each(t); }); });
+  sel.innerHTML = "";
+  sel.appendChild(new Option(`anything (${nAll.toLocaleString()})`, ""));
+  const mk = v => new Option(`${(s === "owner" && OWNLABEL[v]) || VLABEL[v] || v} (${(vc[v] || 0).toLocaleString()})`, v);
+  const grp = label => { const g = document.createElement("optgroup"); g.label = label; sel.appendChild(g); return g; };
+  const gh = grp("🏠 Housing needed");                                           // first in the list (Jag, 2026-12-22)
+  gh.appendChild(new Option(`Housing needed: to rent or to buy (${nH.toLocaleString()})`, "HOUSING"));
+  HOUSING.forEach(v => gh.appendChild(mk(v)));
+  sel.appendChild(new Option(`💼 Money, mortgage and insurance help · Fica (${nFin.toLocaleString()})`, "FIN"));
+  // high-demand niches (people in a stressful moment asking a licensed professional for help) are listed first, in this order
+  const g1 = grp("⭐ Money, legal and life changes"), g2 = grp("Home services, business and more");
+  PRIORITY.forEach(v => { if (has[v] || v === keep) g1.appendChild(mk(v)); });
+  Object.keys(has).filter(v => !PRIORITY.includes(v) && !HOUSING.includes(v))
+    .sort((a, b) => (vc[b] || 0) - (vc[a] || 0) || (VLABEL[a] || a).localeCompare(VLABEL[b] || b)).forEach(v => g2.appendChild(mk(v)));
+  if (keep && ![...sel.options].some(o => o.value === keep)) g2.appendChild(mk(keep));
+  sel.value = keep;
+}
 
 function initBuyers() {
   document.querySelectorAll(".tab[data-t]").forEach(b => b.onclick = () => {
@@ -638,24 +693,25 @@ function initBuyers() {
     $("tab-buyers").hidden = b.dataset.t !== "buyers"; $("tab-db").hidden = b.dataset.t !== "db"; $("tab-trends").hidden = b.dataset.t !== "trends";
     hideTip();
   });
-  const vc = {}; BUY.forEach(r => new Set([r.v, ...(r.tags || [])]).forEach(v => v && (vc[v] = (vc[v] || 0) + 1)));
-  // high-demand niches (people in a stressful moment asking a licensed professional for help) are listed first, in this order
-  const sel = $("b-vert"), mk = (v, n) => new Option(`${VLABEL[v] || v} (${n.toLocaleString()})`, v);
-  const grp = (label) => { const g = document.createElement("optgroup"); g.label = label; sel.appendChild(g); return g; };
-  { const nFin = BUY.filter(r => FINSET.has(r.v)).length; sel.appendChild(new Option(`💼 All financial services · Fica (${nFin.toLocaleString()})`, "FIN")); }
-  const g1 = grp("⭐ High-demand niches"), g2 = grp("Home services, business & more");
-  PRIORITY.forEach(v => { if (vc[v]) g1.appendChild(mk(v, vc[v])); });
-  Object.entries(vc).filter(([v]) => !PRIORITY.includes(v)).sort((a, b) => b[1] - a[1]).forEach(([v, n]) => g2.appendChild(mk(v, n)));
-  fill($("b-city"), counts(BUY.map(r => ({city: r.c})), "city"));
-  ["b-vert", "b-prov", "b-city", "b-src", "b-age", "b-sort", "b-tg", "b-tc", "b-te", "b-ca", "b-urg", "b-em"].forEach(id => $(id).addEventListener("change", () => { bpage = 0; applyBuyers(); }));
+  // a post in a Canada-wide community (r/PersonalFinanceCanada, r/legaladvicecanada ...) is Canadian even when its text names no place
+  BUY.forEach(r => { r.k = kindOf(r); if (!r.ca && r.src === "reddit" && r.sub && !/\s/.test(r.sub) && /canad/i.test(r.sub)) r.ca = 1; });
+  ["b-vert", "b-prov", "b-city", "b-src", "b-age", "b-sort", "b-tg", "b-tc", "b-te", "b-ca", "b-urg", "b-em"].forEach(id => $(id).addEventListener("change", () => { bpage = 0; if (id === "b-prov") $("b-city").value = ""; applyBuyers(); }));
+  $("blist").addEventListener("click", e => { const b = e.target.closest("[data-h]"); if (b) applyHint(+b.dataset.h); });
   $("bprev").onclick = () => { if (bpage > 0) { bpage--; renderBuyers(); scrollTo({top: 0, behavior: "smooth"}); } };
   $("bnext").onclick = () => { if ((bpage + 1) * BPAGE < BVIEW.length) { bpage++; renderBuyers(); scrollTo({top: 0, behavior: "smooth"}); } };
   $("b-csv").onclick = exportBuyers;
-  $("b-tbtn").onclick = () => { $("b-src").value = $("b-src").value === "tender" ? "" : "tender"; bpage = 0; applyBuyers(); };
-  if (BUY_UPD) $("bupd").textContent = `Buyers updated ${BUY_UPD} · refreshes about every 3 hours`;
+  $("b-tbtn").onclick = () => { $("b-src").value = $("b-src").value === "tender" ? "asked" : "tender"; bpage = 0; applyBuyers(); };
+  if (BUY_UPD) $("bupd").textContent = `List updated ${BUY_UPD} · new leads are added every few hours`;
+  { // say so when one source has gone quiet, so a "0 posted in the last 3 days" is not a mystery
+    const rd = BUY.reduce((a, r) => r.src === "reddit" && r.sub && !/\s/.test(r.sub) ? Math.max(a, Date.parse(r.d) || 0) : a, 0);
+    if (rd && (Date.now() - rd) / 864e5 > 3) {
+      const w = document.createElement("span");
+      w.style.cssText = "display:block;margin-top:6px;color:var(--amber);font-size:12.5px;font-weight:600";
+      w.textContent = `Nothing new has come in from Reddit since ${new Date(rd).toLocaleDateString("en-CA", {month: "short", day: "numeric"})}: the feed LeadBot reads Reddit through has stopped. Requests from Kijiji, Craigslist and local boards are up to date.`;
+      $("bupd").after(w); } }
   applyBuyers();
   { const qs = new URLSearchParams(location.search);     // links from the Work-seekers page: ?v=<trade>&c=<city>
-    if (qs.get("v")) { $("b-vert").value = qs.get("v"); applyBuyers(); if (qs.get("c")) { $("b-city").value = qs.get("c"); applyBuyers(); } } }
+    if (qs.get("v")) { setSel($("b-vert"), qs.get("v")); applyBuyers(); if (qs.get("c")) { $("b-city").value = qs.get("c"); applyBuyers(); } } }
   try { setTimeout(() => localStorage.setItem("lb_last_visit", String(Date.now())), 4000); } catch (e) {}
 }
 const PROVN = {AB: "Alberta", BC: "British Columbia", MB: "Manitoba", NB: "New Brunswick", NL: "Newfoundland & Labrador", NS: "Nova Scotia", NT: "Northwest Territories", NU: "Nunavut",
@@ -668,67 +724,114 @@ const PROVN = {AB: "Alberta", BC: "British Columbia", MB: "Manitoba", NB: "New B
   NM: "New Mexico (US)", NV: "Nevada (US)", NY: "New York (US)", OH: "Ohio (US)", OK: "Oklahoma (US)", OR: "Oregon (US)", PA: "Pennsylvania (US)", RI: "Rhode Island (US)",
   SC: "South Carolina (US)", SD: "South Dakota (US)", TN: "Tennessee (US)", TX: "Texas (US)", UT: "Utah (US)", VA: "Virginia (US)", VT: "Vermont (US)", WA: "Washington (US)",
   WI: "Wisconsin (US)", WV: "West Virginia (US)", WY: "Wyoming (US)"};
-function refreshCities() {     // province list + city list: only places with buyers for the CURRENT service / source / age filters, A-Z, with matching counts
-  const v = $("b-vert").value, s = $("b-src").value, age = +$("b-age").value, now = Date.now(), sel = $("b-city"), keep = sel.value, psel = $("b-prov"), pkeep = psel.value;
-  const ok = r => bmatch(r, v) && (!s || r.src === s) && (r.src === "tender" || (now - (Date.parse(r.d) || now)) / 864e5 <= age);
-  const pm = new Map();
-  BUY.forEach(r => { if (r.p && ok(r)) pm.set(r.p, (pm.get(r.p) || 0) + 1); });
+function refreshCities() {     // province list + city list, A-Z. The number beside each place is how many leads the list shows when you pick it, with every
+  // other box left as it is now. "Any province or state" and "Any city" carry no number: "(4)" and "(3)" used to count PLACES and read like 4 and 3 leads.
+  // Leads that name no place are listed too ("Province not given"), so the numbers in a box add up to the leads in the list.
+  const f = bfilters(), now = Date.now(), sel = $("b-city"), keep = sel.value, psel = $("b-prov"), pkeep = psel.value;
+  const base = BUY.filter(r => bpass(r, {...f, p: "", c: ""}, now)), pm = new Map();
+  let pnone = 0;
+  base.forEach(r => { if (r.p) pm.set(r.p, (pm.get(r.p) || 0) + 1); else pnone++; });
   const provs = [...pm].sort((a, b) => (PROVN[a[0]] || a[0]).localeCompare(PROVN[b[0]] || b[0]));
-  psel.innerHTML = `<option value="">All provinces (${provs.length})</option>`;
+  psel.innerHTML = '<option value="">Any province or state</option>';
   provs.forEach(([p, n]) => psel.appendChild(new Option(`${PROVN[p] || p} (${n.toLocaleString()})`, p)));
-  psel.value = pm.has(pkeep) ? pkeep : "";
+  if (pnone || pkeep === "-") psel.appendChild(new Option(`Province not given (${pnone.toLocaleString()})`, "-"));
+  // the place that was chosen stays chosen, even with nothing in it for this kind of request: the list then says so and offers wider choices.
+  // (It used to jump back to "Any province" without a word, so "Dentist (0)" picked in British Columbia showed dentists from everywhere.)
+  if (pkeep && pkeep !== "-" && !pm.has(pkeep)) psel.appendChild(new Option(`${PROVN[pkeep] || pkeep} (0)`, pkeep));
+  psel.value = pkeep;
   const pv = psel.value, m = new Map();
-  BUY.forEach(r => { if (r.c && ok(r) && (!pv || r.p === pv)) m.set(r.c, (m.get(r.c) || 0) + 1); });
+  let cnone = 0;
+  base.forEach(r => { if (pv && (pv === "-" ? !!r.p : r.p !== pv)) return; if (r.c) m.set(r.c, (m.get(r.c) || 0) + 1); else cnone++; });
   const cities = [...m].sort((a, b) => a[0].localeCompare(b[0], "en", {sensitivity: "base"}));
-  sel.innerHTML = `<option value="">All cities (${cities.length.toLocaleString()})</option>`;
+  sel.innerHTML = '<option value="">Any city</option>';
   fill(sel, cities);
-  sel.value = m.has(keep) ? keep : "";
+  if (cnone || keep === "-") sel.appendChild(new Option(`City not given (${cnone.toLocaleString()})`, "-"));
+  if (keep && keep !== "-" && !m.has(keep)) sel.appendChild(new Option(`${keep} (0)`, keep));
+  sel.value = keep;
+}
+function bfilters() {
+  return {v: $("b-vert").value, c: $("b-city").value, p: $("b-prov").value, s: $("b-src").value, age: +$("b-age").value, ca: $("b-ca").checked,
+          urg: $("b-urg").checked, em: $("b-em").checked, tg: $("b-tg").value, tcl: +$("b-tc").value, te: $("b-te").checked};
+}
+function bpass(r, f, now) {
+  return bmatch(r, f.v) && (!f.urg || r.urg) && (!f.em || r.ce || (r.ge && r.gk === "applicant")) && (!f.c || (f.c === "-" ? !r.c : r.c === f.c)) && (!f.p || (f.p === "-" ? !r.p : r.p === f.p)) && (!f.s || r.k === f.s) && (!f.ca || r.ca)
+      && (r.src === "tender" || (now - (Date.parse(r.d) || now)) / 864e5 <= f.age)          // a tender stays open until its closing date, however long ago it was posted
+      && (f.s !== "tender" || ((!f.tg || tgroup(r.v) === f.tg) && (!f.tcl || (r.close && (Date.parse(r.close) - now) / 864e5 <= f.tcl)) && (!f.te || r.ce)));
+}
+let BHINTS = [], BEMPTY = "";
+function widen(f, now, n) {     // a short or empty list: one-click ways to see more. Each shows its real count and is offered only when it adds leads
+  const out = [], cnt = g => { let k = 0; for (const r of BUY) if (bpass(r, g, now)) k++; return k; };
+  if (f.urg || f.em) { const k = cnt({...f, urg: false, em: false}); if (k > n) out.push(["Untick “has an email” and “urgent only”", k, {urg: false, em: false}]); }
+  if (f.c || f.p) {
+    const p = f.p && f.p !== "-" ? f.p : f.c && f.c !== "-" ? (BUY.find(r => r.c === f.c && r.p) || {}).p || "" : "";
+    let best = n;
+    if (f.c && f.c !== "-" && p) { const k = cnt({...f, c: "", p}); if (k > best) { out.push([`All of ${PROVN[p] || p}`, k, {c: "", p}]); best = k; } }
+    const k2 = cnt({...f, c: "", p: "", ca: true}); if (k2 > best) out.push(["All of Canada", k2, {c: "", p: "", ca: true}]);
+  }
+  if (f.age < 90) { const k = cnt({...f, age: 90}); if (k > n) out.push(["Last 90 days", k, {age: 90}]); }
+  if (f.s === "asked" && ONE(f.v)) { const k = cnt({...f, s: ""}) - n; if (k > 0) out.push(["Add businesses, owners and projects that may need it (they did not ask)", k, {s: ""}, 1]); }
+  return out;
+}
+function applyHint(i) {
+  const h = BHINTS[i]; if (!h) return;
+  const ch = h[2];
+  if ("s" in ch) $("b-src").value = ch.s;
+  if ("age" in ch) $("b-age").value = String(ch.age);
+  if ("ca" in ch) $("b-ca").checked = ch.ca;
+  if ("urg" in ch) { $("b-urg").checked = ch.urg; $("b-em").checked = ch.em; }
+  if ("p" in ch) setSel($("b-prov"), ch.p);
+  if ("c" in ch) $("b-city").value = ch.c;
+  bpage = 0; applyBuyers();
 }
 function applyBuyers() {
   refreshCities();
-  const v = $("b-vert").value, c = $("b-city").value, s = $("b-src").value, age = +$("b-age").value, sort = $("b-sort").value, now = Date.now();
-  const tg = $("b-tg").value, tcl = +$("b-tc").value, te = $("b-te").checked;
-  $("tendbox").hidden = s !== "tender";
-  $("b-tbtn").classList.toggle("on", s === "tender"); $("b-tbtn").style.outline = s === "tender" ? "2px solid #8b5cf6" : "";
-  const ca = $("b-ca").checked;
-  const urgOnly = $("b-urg") && $("b-urg").checked, emOnly = $("b-em") && $("b-em").checked;
-  BVIEW = BUY.filter(r => bmatch(r, v) && (!urgOnly || r.urg) && (!emOnly || r.ce || (r.ge && r.gk === "applicant")) && (!c || r.c === c) && (!$("b-prov").value || r.p === $("b-prov").value) && (!s || r.src === s) && (!ca || r.ca)
-      && (r.src === "tender" || (now - (Date.parse(r.d) || now)) / 864e5 <= age)          // a tender stays open until its closing date, however long ago it was posted
-      && (s !== "tender" || ((!tg || tgroup(r.v) === tg) && (!tcl || (r.close && (Date.parse(r.close) - now) / 864e5 <= tcl)) && (!te || r.ce))))
-    .map(r => ({...r, adj: Math.max(5, Math.min(100, r.sc + (SRC_BONUS[r.src] || 0) + (PRIORITY.includes(r.v) ? 6 : 0) - (v && r.v !== v ? 5 : 0))), fresh: (Date.parse(r.d) || 0) > LAST_VISIT}));
+  refreshVerts();
+  const f = bfilters(), v = f.v, one = ONE(v), sort = $("b-sort").value, now = Date.now();
+  $("tendbox").hidden = f.s !== "tender";
+  $("b-tbtn").classList.toggle("on", f.s === "tender"); $("b-tbtn").style.outline = f.s === "tender" ? "2px solid #8b5cf6" : "";
+  BVIEW = BUY.filter(r => bpass(r, f, now))
+    .map(r => ({...r, adj: Math.max(5, Math.min(100, r.sc + (SRC_BONUS[r.k] || 0) + (PRIORITY.includes(r.v) ? 6 : 0) - (one && r.v !== v ? 5 : 0))), fresh: (Date.parse(r.d) || 0) > LAST_VISIT}));
   BVIEW.sort((a, b) => sort === "new" ? (Date.parse(b.d) || 0) - (Date.parse(a.d) || 0)
     : sort === "value" ? (b.val || 0) - (a.val || 0) || b.adj - a.adj : b.adj - a.adj || (Date.parse(b.d) || 0) - (Date.parse(a.d) || 0));
-  const k = [["Buyers shown", BVIEW.length, "#8b5cf6"], ["People asking for a service", BVIEW.filter(r => r.src === "reddit").length, "#ec4899"],
-             ["Projects, tenders + new businesses", BVIEW.filter(r => r.src !== "reddit").length, "#fb923c"],
-             ["New in last 3 days", BVIEW.filter(r => (now - (Date.parse(r.d) || 0)) / 864e5 <= 3).length, "#34d399"]];
+  BHINTS = BVIEW.length < 12 ? widen(f, now, BVIEW.length) : [];
+  { const place = f.c && f.c !== "-" ? " in " + f.c : f.p && f.p !== "-" ? " in " + (PROVN[f.p] || f.p) : "", ticked = [f.em && "has an email", f.urg && "urgent only"].filter(Boolean);
+    const what = !v ? "" : " for “" + (v === "HOUSING" ? "housing" : v === "FIN" ? "money, mortgage or insurance help" : (VLABEL[v] || v)) + "”";
+    BEMPTY = (f.s === "asked" ? `Nobody${place} posted a request${what} in the last ${f.age} days` : `Nothing${place} matches these choices right now`)
+           + (ticked.length ? ` with “${ticked.join("” and “")}” ticked.` : "."); }
+  const n3 = BVIEW.filter(r => (now - (Date.parse(r.d) || 0)) / 864e5 <= 3).length, newest = BVIEW.reduce((a, r) => r.src === "tender" ? a : Math.max(a, Date.parse(r.d) || 0), 0);
+  const old = !n3 && newest ? Math.round((now - newest) / 864e5) : 0;
+  const k = [["Leads in this list", BVIEW.length, "#8b5cf6"], ["Posted in the last 3 days" + (old ? ` (the newest is ${old} days old)` : ""), n3, "#34d399"],
+             ["Need it now (marked urgent)", BVIEW.filter(r => r.urg).length, "#ec4899"], ["Have an email or a phone number", BVIEW.filter(r => r.ce || r.cph).length, "#fb923c"]];
   if (!$("bkpis").children.length) $("bkpis").innerHTML = k.map(([l, , col], i) => `<div class="kpi" style="--c:${col};animation-delay:${i * 60}ms;cursor:default"><b>0</b><span>${l}</span></div>`).join("");
-  [...$("bkpis").children].forEach((el, i) => countUp(el.querySelector("b"), k[i][1]));
+  [...$("bkpis").children].forEach((el, i) => { el.querySelector("span").textContent = k[i][0]; countUp(el.querySelector("b"), k[i][1]); });
   renderBuyers();
 }
 function renderBuyers() {
-  const slice = BVIEW.slice(bpage * BPAGE, (bpage + 1) * BPAGE);
+  const slice = BVIEW.slice(bpage * BPAGE, (bpage + 1) * BPAGE), sv = $("b-vert").value;
+  const more = BHINTS.length ? `<div class="bmore"><b>${BVIEW.length ? "Want more?" : "Try this:"}</b>${BHINTS.map((h, i) => `<button type="button" data-h="${i}">${esc(h[0])}<span>${h[3] ? "+" : ""}${h[1].toLocaleString()}</span></button>`).join("")}</div>` : "";
   $("blist").innerHTML = slice.length ? slice.map((r, i) => {
     const col = r.adj >= 75 ? "linear-gradient(135deg,#34d399,#22d3ee)" : r.adj >= 62 ? "linear-gradient(135deg,#fb923c,#ec4899)" : "linear-gradient(135deg,#8b5cf6,#22d3ee)";
     const vc = hue(r.v), isR = r.src === "reddit", isT = r.src === "tender", isB = r.src === "newbiz";
     const link = (isR || isT) ? r.u : isB ? "https://www.google.com/search?q=" + enc(`${r.t} ${r.c} ${r.p}`)
       : "https://www.google.com/maps/search/?api=1&query=" + enc(`${r.addr}, ${r.c}, ${r.p}`);
-    const also = !isR && !isT && (r.tags || []).length > 1 ? `<span>${isB ? "likely needs" : "also needs"}: ${(r.tags || []).slice(isB ? 0 : 1, 5).map(t => VLABEL[t] || t).join(", ")}</span>` : "";
+    const lab = needLabel(r, sv), tl = (r.tags || []).slice(isB ? 0 : 1).filter(t => !(ONE(sv) && t === sv)).slice(0, 4);
+    const also = !isR && !isT && tl.length ? `<span>${isB ? (lab.startsWith("May need") ? "and maybe" : "may need") : "also needs"}: ${tl.map(t => VLABEL[t] || t).join(", ")}</span>` : "";
     return `<div class="bcard" style="animation-delay:${Math.min(i, 12) * 25}ms">
       <div class="bscore" style="background:${col}"><div>${r.adj}<small>MATCH</small></div></div>
       <div><div class="btitle">${r.urg ? '<span class="bchip" style="background:#ef444433;color:#f87171;margin-right:6px" title="emergency or dated must-do: this person has to hire now">🔥 URGENT</span>' : ""}${r.fresh && LAST_VISIT ? '<span class="bchip" style="background:#34d39933;color:#34d399;margin-right:6px">NEW</span>' : ""}${esc(r.t)}</div>
-        <div class="bmeta"><span class="bchip" style="background:${vc}22;color:${vc}">${esc(VLABEL[r.v] || r.v)}</span>
-          <span>📍 ${esc(r.c || r.p || "Canada")}</span><span>🕒 ${isT ? "posted " : ""}${esc(ago(r.d))}</span>
-          <span>${isR ? "💬 asked on " + ((r.sub || "").includes(" ") ? esc(r.sub) : "r/" + esc(r.sub || "reddit")) : isT ? "🏛️ " + esc(r.ent || "Government of Canada") : isB ? "🆕 just licensed" + (r.home ? " (home-based)" : "") : "🏗️ permit " + esc(r.permit || "") + (r.rel ? ` (+${r.rel} related)` : "")}</span>${isT && r.close ? `<span style="color:var(--amber)">closes ${esc(r.close)}</span>` : ""}${r.gc ? '<span style="color:var(--amber)">contractor already named</span>' : r.own ? '<span class="bchip" style="background:#f59e0b33;color:#fbbf24" title="permit lists the owner and no contractor: they hire each trade themselves">🏠 owner-managed</span>' : ""}${also}</div>
+        <div class="bmeta"><span class="bchip" style="background:${vc}22;color:${vc}">${esc(lab)}</span>
+          <span>📍 ${esc(r.c || PROVN[r.p] || r.p || (r.ca ? "Canada" : "Place not given"))}</span><span>🕒 ${isT ? "posted " : ""}${esc(ago(r.d))}</span>
+          <span>${isR ? "💬 " + ((r.sub || "").includes(" ") ? esc(r.sub) : "asked on r/" + esc(r.sub || "reddit")) : isT ? "🏛️ " + esc(r.ent || "Government of Canada") : isB ? "🆕 just licensed" + (r.home ? " (home-based)" : "") : "🏗️ permit " + esc(r.permit || "") + (r.rel ? ` (+${r.rel} related)` : "")}</span>${isT && r.close ? `<span style="color:var(--amber)">closes ${esc(r.close)}</span>` : ""}${r.gc ? '<span style="color:var(--amber)">contractor already named</span>' : r.own ? '<span class="bchip" style="background:#f59e0b33;color:#fbbf24" title="permit lists the owner and no contractor: they hire each trade themselves">🏠 owner-managed</span>' : ""}${also}</div>
         ${r.s && r.s !== r.t ? `<div class="bsnip">${esc(r.s)}</div>` : ""}
         ${ficaAngle(r)}
         ${r.ce || r.cph || r.cn || r.w ? `<div class="bmeta"><span>📇 ${esc(r.cn || "")}</span>${r.ce ? `<a href="mailto:${esc(r.ce)}">✉ ${esc(r.ce)}</a>` : ""}${r.cph ? `<span>📞 ${esc(r.cph)}</span>` : ""}${r.w ? `<a href="${esc(r.w)}" target="_blank" rel="noopener">🌐 website</a>` : ""}</div>` : ""}
         ${!isR && !isT && r.addr ? `<div class="bmeta"><span>🏠 ${esc(r.addr)}${r.geo ? " · " + esc(r.geo) : ""}</span></div>` : ""}</div>
       <div class="bright">${r.val ? `<div class="bval">$${Math.round(r.val).toLocaleString()}</div>` : ""}
-        <a class="btn bgo" href="${esc(link)}" target="_blank" rel="noopener">${isR ? "Open post ↗" : isT ? "Open tender ↗" : isB ? "Look them up ↗" : "View on map ↗"}</a></div></div>`;
-  }).join("") : '<div class="empty">No buyers match yet. The collectors add new ones every few hours.</div>';
+        <a class="btn bgo" href="${esc(link)}" target="_blank" rel="noopener">${isR ? (r.k === "owner" ? "Open ad ↗" : "Open post ↗") : isT ? "Open contract ↗" : isB ? "Look them up ↗" : "View on map ↗"}</a></div></div>`;
+  }).join("") + more : `<div class="empty"><p>${esc(BEMPTY)}</p>New leads are added every few hours.${more}</div>`;
   const pages = Math.max(1, Math.ceil(BVIEW.length / BPAGE));
   $("bpage").textContent = `${bpage + 1} / ${pages.toLocaleString()}`;
-  $("bcount").textContent = `${BVIEW.length.toLocaleString()} buyers`;
+  $("bcount").textContent = `${BVIEW.length.toLocaleString()} lead${BVIEW.length === 1 ? "" : "s"}`;
 }
 function exportBuyers() {
   const cols = [["adj","match_score"],["src","source"],["v","service"],["t","title"],["c","city"],["p","province"],["d","posted"],["val","project_value"],["addr","address"],["permit","permit"],["cn","contact_name"],["ce","contact_email"],["cph","contact_phone"],["w","website"],["au","reddit_user"],["u","link"],["s","details"]];
@@ -737,7 +840,7 @@ function exportBuyers() {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob(["﻿" + csv], {type: "text/csv"}));
   a.download = `buyers_${new Date().toISOString().slice(0, 10)}.csv`; a.click();
-  toast(`Exported ${BVIEW.length.toLocaleString()} buyers`);
+  toast(`Downloaded ${BVIEW.length.toLocaleString()} leads`);
 }
 
 function toast(t) { $("toast").textContent = t; $("toast").classList.add("show"); setTimeout(() => $("toast").classList.remove("show"), 2200); }
